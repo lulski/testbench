@@ -1,0 +1,81 @@
+---
+# Source: testbench/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-name-testbench
+  labels:
+    helm.sh/chart: testbench-0.1.0
+    app.kubernetes.io/name: testbench
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  selector:
+    app.kubernetes.io/name: testbench
+    app.kubernetes.io/instance: release-name
+---
+# Source: testbench/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-name-testbench
+  labels:
+    helm.sh/chart: testbench-0.1.0
+    app.kubernetes.io/name: testbench
+    app.kubernetes.io/instance: release-name
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: testbench
+      app.kubernetes.io/instance: release-name
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: testbench
+        app.kubernetes.io/instance: release-name
+    spec:
+      containers:
+      # Main container A
+      - name: container-a
+        image: "image-a:pig"
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+        - name: shared-data
+          mountPath: /opt/kana/desktop
+        resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+      
+      # Sidecar container B
+      - name: container-b
+        image: "image-b:runtime"
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+        - name: shared-data
+          mountPath: /opt/kana/desktop
+        resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+      
+      # Shared volume
+      volumes:
+      - name: shared-data
+        emptyDir: {}

@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "testbench.fullname" . }}
+  labels:
+    {{- include "testbench.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "testbench.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "testbench.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      containers:
+      # Main container A
+      - name: {{ .Values.containerA.name }}
+        image: "{{ .Values.containerA.image }}:{{ .Values.containerA.tag }}"
+        imagePullPolicy: {{ .Values.containerA.pullPolicy }}
+        volumeMounts:
+        - name: {{ .Values.sharedVolumeName }}
+          mountPath: {{ .Values.sharedVolumePath }}
+        resources:
+          {{- toYaml .Values.containerA.resources | nindent 12 }}
+      
+      # Sidecar container B
+      - name: {{ .Values.containerB.name }}
+        image: "{{ .Values.containerB.image }}:{{ .Values.containerB.tag }}"
+        imagePullPolicy: {{ .Values.containerB.pullPolicy }}
+        volumeMounts:
+        - name: {{ .Values.sharedVolumeName }}
+          mountPath: {{ .Values.sharedVolumePath }}
+        resources:
+          {{- toYaml .Values.containerB.resources | nindent 12 }}
+      
+      # Shared volume
+      volumes:
+      - name: {{ .Values.sharedVolumeName }}
+        emptyDir: {}
+      
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

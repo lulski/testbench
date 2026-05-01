@@ -1,0 +1,49 @@
+# Default values for testbench chart
+
+# Deployment replicas
+replicaCount: 1
+
+# Container A (main container)
+containerA:
+  name: container-a
+  image: localhost/image-a
+  tag: pig
+  pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Container B (sidecar container)
+containerB:
+  name: container-b
+  image: localhost/image-b
+  tag: runtime
+  pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Shared volume mount path
+sharedVolumePath: /opt/kana/desktop
+sharedVolumeName: shared-data
+
+# Pod labels and annotations
+podLabels: {}
+podAnnotations: {}
+
+# Node selector for pod placement
+nodeSelector: {}
+
+# Tolerations for pod placement
+tolerations: []
+
+# Affinity rules
+affinity: {}

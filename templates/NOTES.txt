@@ -1,0 +1,18 @@
+1. Get the status of your deployment:
+  kubectl get pods -l "app.kubernetes.io/name=testbench,app.kubernetes.io/instance={{ .Release.Name }}"
+
+2. View logs from container-a (main container):
+  kubectl logs -l "app.kubernetes.io/name=testbench,app.kubernetes.io/instance={{ .Release.Name }}" -c container-a -f
+
+3. View logs from container-b (sidecar container):
+  kubectl logs -l "app.kubernetes.io/name=testbench,app.kubernetes.io/instance={{ .Release.Name }}" -c container-b -f
+
+4. Access the shared volume mounted at {{ .Values.sharedVolumePath }}:
+  kubectl exec -it <pod-name> -c container-a -- ls -la {{ .Values.sharedVolumePath }}
+  kubectl exec -it <pod-name> -c container-b -- ls -la {{ .Values.sharedVolumePath }}
+
+5. Create a test file in the shared volume from container-a:
+  kubectl exec -it <pod-name> -c container-a -- sh -c 'echo "test" > {{ .Values.sharedVolumePath }}/test.txt'
+
+6. Verify it's readable from container-b:
+  kubectl exec -it <pod-name> -c container-b -- cat {{ .Values.sharedVolumePath }}/test.txt
